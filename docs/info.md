@@ -86,7 +86,10 @@ Pulse 2 times from reset
 
 Pulse 3 times from reset
 
-**WIP**
+A = Data
+B = Shift (rising edge)
+
+Once the 8 bits are filled, subsequent shifts will start to shift out the stored value to the `Q` and `nQ` pins.
 
 ## How to test
 

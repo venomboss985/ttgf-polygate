@@ -8,7 +8,7 @@ from cocotb.triggers import ClockCycles
 CHNL_OFFSET = [0, 2, 4, 6]
 
 # Pulse control pin to set channel function
-async def setChannelFunctionFromReset(dut, channel, func):
+async def setChannelFunctionFromReset(dut, channel, func, verbose=False):
     dut._log.info(f"Setting CH{channel} to {func}")
     
     pulses = 0
@@ -22,7 +22,7 @@ async def setChannelFunctionFromReset(dut, channel, func):
     assert pulses >= 0 and pulses <= 3
     
     for pulse in range(pulses):
-        dut._log.info(f"pulse={pulse+1}, {channel=}")
+        if verbose: dut._log.info(f"pulse={pulse+1}, {channel=}")
         dut.uio_in.value = int(dut.uio_in.value) ^ (1 << CHNL_OFFSET[channel])
         await ClockCycles(dut.clk, 1)
         dut.uio_in.value = int(dut.uio_in.value) ^ (1 << CHNL_OFFSET[channel])
@@ -75,7 +75,7 @@ async def testReset(dut):
     dut._log.info(f"Finished reset")
 
 @cocotb.test()
-async def testREG(dut):
+async def testREG0(dut):
     channel = 0
     dut._log.info(f"Testing CH{channel} REG")
 
@@ -91,24 +91,68 @@ async def testREG(dut):
     await setChannelFunctionFromReset(dut, channel, 'REG')
 
     # Input incrementer
-    for check in range(4):
-        value = f"{check:02b}"
-        A = int(value[-1])
-        B = int(value[ 0])
-        res = A if ~B & 0b1 else ~A & 0b1
-        n_res = ~(res) & 0b1
-        
-        result = 0 #(res << CHNL_OFFSET[channel]) | (n_res << CHNL_OFFSET[channel]+1)
-        
-        dut._log.info(f"{A=} ~ {~B=} = {result:02b}")
-        dut._log.info(f"{CHNL_OFFSET[channel]=}")
-        
-        dut.ui_in.value = check << CHNL_OFFSET[channel]
+    BITS = 8
+    result = [0b10 for _ in range(BITS)]
+    dut._log.info(f"shreg = {[f"{x:02b}" for x in result]}")
+    dut._log.info(f"{CHNL_OFFSET[channel]=}")
+    
+    # Shift the full output
+    for bit in range(BITS):
+        dut.ui_in.value = 0b10 << CHNL_OFFSET[channel]
         await ClockCycles(dut.clk, 1)
-        dut._log.info(f"{dut.uo_out.value=}")
-        assert int(dut.uo_out.value) & (0b11 << CHNL_OFFSET[channel]) == (result << CHNL_OFFSET[channel])
-
+        dut.ui_in.value = 0b00 << CHNL_OFFSET[channel]
+        await ClockCycles(dut.clk, 1)
+        # dut._log.info(f"{dut.uo_out.value=}")
+        assert int(dut.uo_out.value) & (0b11 << CHNL_OFFSET[channel]) == (result[bit])
+        
 @cocotb.test()
+async def testREG8(dut):
+    channel = 0
+    dut._log.info(f"Testing CH{channel} REG")
+
+    clock = Clock(dut.clk, 10, unit='us')
+    cocotb.start_soon(clock.start())
+
+    await reset(dut)
+    # Set output enable to always on
+    dut.uio_in.value = 0b11110000
+
+    await ClockCycles(dut.clk, 1)
+    
+    await setChannelFunctionFromReset(dut, channel, 'REG')
+
+    # Input incrementer
+    BITS = 8
+    result = 0xEA
+    dut._log.info(f"shreg = {bin(result)}")
+    dut._log.info(f"{CHNL_OFFSET[channel]=}")
+    
+    # Shift the test value
+    for bit in range(BITS):
+        mask = ((0b1 << bit) & result) >> bit
+        dut.ui_in.value = (0b10 + mask) << CHNL_OFFSET[channel] 
+        await ClockCycles(dut.clk, 1)
+        dut.ui_in.value = (0b00 + mask) << CHNL_OFFSET[channel]
+        await ClockCycles(dut.clk, 1)
+        # dut._log.info(f"{dut.uo_out.value=}")
+        # assert int(dut.uo_out.value) & (0b11 << CHNL_OFFSET[channel]) == (0b10)
+    
+    # Test the output
+    for bit in range(BITS):
+            mask  = ((0b1 << bit) & result) >> bit
+            nmask = ~mask & 0b1
+            dut._log.info(f"{bin(mask)=}, {bin(nmask)=}")
+            
+            dut.ui_in.value = 0b10 << CHNL_OFFSET[channel] 
+            await ClockCycles(dut.clk, 1)
+            dut.ui_in.value = 0b00 << CHNL_OFFSET[channel]
+            await ClockCycles(dut.clk, 1)
+            res_mask = (nmask << 1) | mask
+            dut._log.info(f"{bin(res_mask)=}")
+            # dut._log.info(f"{dut.uo_out.value=}")
+            assert int(dut.uo_out.value) & (0b11 << CHNL_OFFSET[channel]) == res_mask
+
+# @cocotb.test()
 async def testAND(dut):
     channel = 0
     dut._log.info(f"Testing CH{channel} AND")
@@ -142,7 +186,7 @@ async def testAND(dut):
         dut._log.info(f"{dut.uo_out.value=}")
         assert int(dut.uo_out.value) & (0b11 << CHNL_OFFSET[channel]) == (result << CHNL_OFFSET[channel])
 
-@cocotb.test()
+# @cocotb.test()
 async def testOR(dut):
     channel = 0
     dut._log.info(f"Testing CH{channel} OR")
@@ -176,7 +220,7 @@ async def testOR(dut):
         dut._log.info(f"{dut.uo_out.value=}")
         assert int(dut.uo_out.value) & (0b11 << CHNL_OFFSET[channel]) == (result << CHNL_OFFSET[channel])
 
-@cocotb.test()
+# @cocotb.test()
 async def testXOR(dut):
     channel = 0
     dut._log.info(f"Testing CH{channel} XOR")

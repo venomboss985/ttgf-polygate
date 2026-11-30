@@ -32,10 +32,11 @@
 - [x] (Feature) Control pin functionality
 - [x] (Feature) Channel output enable functionality
 - [x] (Test) INV gate test
-- [ ] (Test) Replace INV test with REG test
-- [ ] (Feature) Replace invert mode with 8-bit shift register
+- [x] (Test) Replace INV test with REG test
+- [x] (Feature) Replace invert mode with 8-bit shift register
 - [ ] (Test) Control pin overflow test (CH0 cycles through all the functions and verifies it can return back to INV and function correctly without resetting)
 - [ ] (Test) Parallel gate tests (CH0: AND, CH1: OR, CH2: XOR, CH3: REG) with individual OE toggle
+- [ ] (Test) Storage test (put value in a shift register, cycle to another gate and do some functions, then cycle back to the shift register and check it was not changed)
 
 ## In Progress
 - [x] Setup a test bench function for a single channel and single gate type
@@ -45,7 +46,7 @@
 - [ ] (Docs) Update README
 
 ## Backlog
-- [ ] Generate channel block?
+- [ ] Generate channel block? (for shift register?)
 - [x] Gate-level testing? (tested and worked, but don't really know how to interpret the results)
 - [ ] Extensive docs
 

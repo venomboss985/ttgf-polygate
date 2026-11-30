@@ -5,6 +5,41 @@
 
 `default_nettype none
 
+  module DFF (
+    input wire data,
+    input wire store,
+    input wire nrst,
+    output reg q
+  );
+    always @ (posedge store or negedge nrst) begin
+      if (~nrst) q <= 0;
+      else q <= data;
+    end
+  endmodule
+
+  module ShiftReg (
+    input wire in,    // Data in
+    input wire we,    // Write enable
+    input wire nrst,  // Reset
+    output reg out   // Data out
+  );
+    wire [7:0] q8;
+
+    DFF dff0 (.data(in),    .store(we), .nrst(nrst), .q(q8[0]));
+    DFF dff1 (.data(q8[0]), .store(we), .nrst(nrst), .q(q8[1]));
+    DFF dff2 (.data(q8[1]), .store(we), .nrst(nrst), .q(q8[2]));
+    DFF dff3 (.data(q8[2]), .store(we), .nrst(nrst), .q(q8[3]));
+    DFF dff4 (.data(q8[3]), .store(we), .nrst(nrst), .q(q8[4]));
+    DFF dff5 (.data(q8[4]), .store(we), .nrst(nrst), .q(q8[5]));
+    DFF dff6 (.data(q8[5]), .store(we), .nrst(nrst), .q(q8[6]));
+    DFF dff7 (.data(q8[6]), .store(we), .nrst(nrst), .q(q8[7]));
+
+    always @ (posedge we or negedge nrst) begin
+      if (~nrst) out = 0;
+      else out = q8[7]; // Buffered output
+    end
+  endmodule
+
   module gate (
     input wire a_in,  // A input
     input wire b_in,  // B input
@@ -16,8 +51,11 @@
   );
     // Define internal wires and registers
     wire inv_out, and_out, or_out, xor_out;
+    wire shreg_in, shreg_we, shreg_out;
     reg [1:0] state;
     reg _out;
+
+    ShiftReg sr (.in(shreg_in), .we(shreg_we), .nrst(nrst), .out(shreg_out));
 
     // Update the out_buf register with correct function (default case not needed)
     always @ (*) begin
@@ -25,7 +63,7 @@
         0: _out = a_in & b_in;
         1: _out = a_in | b_in;
         2: _out = a_in ^ b_in;
-        3: _out = b_in ? ~a_in : a_in;
+        3: _out = shreg_out;
       endcase
     end
 
@@ -37,6 +75,10 @@
         state += 1;
       end
     end
+
+    // Set shift register inputs if in REG state
+    assign shreg_in = (state == 3) ? a_in : 0;
+    assign shreg_we = (state == 3) ? b_in : 0;
 
     // Output from channel only if output enable is HIGH
     assign out  =  _out & oe;
