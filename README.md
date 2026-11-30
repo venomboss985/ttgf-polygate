@@ -13,7 +13,7 @@ The Polygate is a configurable 4-channel logic chip that allows you the modulari
 ### Info
 
 * Tiles: 1x1
-* Cells used: 80
+* Cells used: 160
 * PDK: gf180mcuD
 * Shuttle: TTGF26c
 
