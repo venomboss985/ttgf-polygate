@@ -21,14 +21,14 @@ The `~Q` signal is a **direct inversion** of the `Q` output, so if you want the 
 
 To change the gate function, pulse that channel's control pin to the desired gate function and will change on the **rising edge**. The functions are **cyclical** and will automatically set to Invert mode upon reset.
 
-`Invert>AND>OR>XOR>Invert>...`
+`AND>OR>XOR>ShftReg>AND...`
 
 | Channel function | Next function after pulse |
 |:----------------:|:----:|
-| Invert | AND |
 | AND | OR |
 | OR  | XOR |
-| XOR | Invert |
+| XOR | ShfReg |
+| ShfReg | AND |
 
 *Ex. Switch channel 1 to OR mode from reset by sending 2 pulses to `uio_in[1]`*
 
@@ -43,24 +43,9 @@ There are also **active-high** output enable pins that are available for each ch
 
 ### Gate functions
 
-#### Invert mode
-
-Pulse 0 times from reset
-
-*Note: This mode is functionally similar to XOR, but is here as a placeholder until another function is implemented*
-
-`Q = B ? ~A : A`
-
-| A | B | Q |
-|:-:|:-:|:-:|
-| 0 | 0 | 0 |
-| 1 | 0 | 1 |
-| 0 | 1 | 1 |
-| 1 | 1 | 0 |
-
 #### AND mode
 
-Pulse 1 time from reset
+Pulse 0 time from reset
 
 `Q = A & B`
 
@@ -73,7 +58,7 @@ Pulse 1 time from reset
 
 #### OR mode
 
-Pulse 2 times from reset
+Pulse 1 times from reset
 
 `Q = A | B`
 
@@ -86,7 +71,7 @@ Pulse 2 times from reset
 
 #### XOR mode
 
-Pulse 3 times from reset
+Pulse 2 times from reset
 
 `Q = A ^ B`
 
@@ -97,6 +82,12 @@ Pulse 3 times from reset
 | 0 | 1 | 1 |
 | 1 | 1 | 0 |
 
+#### Shift register mode
+
+Pulse 3 times from reset
+
+**WIP**
+
 ## How to test
 
 *TODO: Add pictures after tapeout*
@@ -104,10 +95,10 @@ Pulse 3 times from reset
 1. Power the chip on and switch to the design (reference the Tiny Tapeout guide [here](https://tinytapeout.com/guides/get-started-breakout-card/))
 2. Put an LED on one of the channels' output pins
 3. Put either buttons or DIP switches on the input pins of the same channel (`A`, `B`, `CTRL`, and `OE` pins)
-4. Pulse one of the channels' `CTRL` pins once to switch it to `AND` mode
+4. Pulse one of the channels' `CTRL` pins once to switch it to `OR` mode
 5. At this point, adjusting the `A` and `B` pins should output nothing in every configuration as the corresponding `OE` pin has not been set yet
 6. Set the `OE` pin for that channel `HIGH`
-7. Adjusting the same `A` and `B` pins again should change the output according to the `AND` function's truth table listed above
+7. Adjusting the same `A` and `B` pins again should change the output according to the `OR` function's truth table listed above
 
 ## External hardware
 

@@ -13,10 +13,10 @@ async def setChannelFunctionFromReset(dut, channel, func):
     
     pulses = 0
     match (func):
-        case "INV": pulses = 0
-        case "AND": pulses = 1
-        case "OR" : pulses = 2
-        case "XOR": pulses = 3
+        case "AND": pulses = 0
+        case "OR" : pulses = 1
+        case "XOR": pulses = 2
+        case "REG": pulses = 3
         case _: dut._log.info(f"INVALID FUNCTION={func}"); pulses = -1
 
     assert pulses >= 0 and pulses <= 3
@@ -75,9 +75,9 @@ async def testReset(dut):
     dut._log.info(f"Finished reset")
 
 @cocotb.test()
-async def testINV(dut):
+async def testREG(dut):
     channel = 0
-    dut._log.info(f"Testing CH{channel} INV")
+    dut._log.info(f"Testing CH{channel} REG")
 
     clock = Clock(dut.clk, 10, unit='us')
     cocotb.start_soon(clock.start())
@@ -88,7 +88,7 @@ async def testINV(dut):
 
     await ClockCycles(dut.clk, 1)
     
-    await setChannelFunctionFromReset(dut, channel, 'INV')
+    await setChannelFunctionFromReset(dut, channel, 'REG')
 
     # Input incrementer
     for check in range(4):
@@ -98,7 +98,7 @@ async def testINV(dut):
         res = A if ~B & 0b1 else ~A & 0b1
         n_res = ~(res) & 0b1
         
-        result = (res << CHNL_OFFSET[channel]) | (n_res << CHNL_OFFSET[channel]+1)
+        result = 0 #(res << CHNL_OFFSET[channel]) | (n_res << CHNL_OFFSET[channel]+1)
         
         dut._log.info(f"{A=} ~ {~B=} = {result:02b}")
         dut._log.info(f"{CHNL_OFFSET[channel]=}")

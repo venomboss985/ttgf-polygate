@@ -22,10 +22,10 @@
     // Update the out_buf register with correct function (default case not needed)
     always @ (*) begin
       case (state)
-        0: _out = b_in ? ~a_in : a_in;
-        1: _out = a_in & b_in;
-        2: _out = a_in | b_in;
-        3: _out = a_in ^ b_in;
+        0: _out = a_in & b_in;
+        1: _out = a_in | b_in;
+        2: _out = a_in ^ b_in;
+        3: _out = b_in ? ~a_in : a_in;
       endcase
     end
 

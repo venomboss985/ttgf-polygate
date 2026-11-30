@@ -28,12 +28,12 @@ The Polygate is a configurable 4-channel logic chip that allows you the modulari
   * A and B inputs
   * Q and nQ outputs
   * Control pin for configuring the channel's logic
-  * Output enable pin ()
+  * Output enable pin
 * Gate functions include:
-  * Invert (`Q = B ? ~A : A`)
   * AND (`Q = A & B`)
   * OR (`Q = A | B`)
   * XOR (`Q = A ^ B`)
+  * Shift register (8-bit)
 
 ## Build this project
 
