@@ -152,7 +152,7 @@ async def testREG8(dut):
             # dut._log.info(f"{dut.uo_out.value=}")
             assert int(dut.uo_out.value) & (0b11 << CHNL_OFFSET[channel]) == res_mask
 
-# @cocotb.test()
+@cocotb.test()
 async def testAND(dut):
     channel = 0
     dut._log.info(f"Testing CH{channel} AND")
@@ -186,7 +186,7 @@ async def testAND(dut):
         dut._log.info(f"{dut.uo_out.value=}")
         assert int(dut.uo_out.value) & (0b11 << CHNL_OFFSET[channel]) == (result << CHNL_OFFSET[channel])
 
-# @cocotb.test()
+@cocotb.test()
 async def testOR(dut):
     channel = 0
     dut._log.info(f"Testing CH{channel} OR")
@@ -220,7 +220,7 @@ async def testOR(dut):
         dut._log.info(f"{dut.uo_out.value=}")
         assert int(dut.uo_out.value) & (0b11 << CHNL_OFFSET[channel]) == (result << CHNL_OFFSET[channel])
 
-# @cocotb.test()
+@cocotb.test()
 async def testXOR(dut):
     channel = 0
     dut._log.info(f"Testing CH{channel} XOR")
