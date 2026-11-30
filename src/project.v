@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Your Name
+ * Copyright (c) 2024 venomboss985
  * SPDX-License-Identifier: Apache-2.0
  */
 
@@ -11,20 +11,22 @@
     input wire nrst,
     output reg q
   );
+    // Data flip-flop logic
     always @ (posedge store or negedge nrst) begin
       if (~nrst) q <= 0;
       else q <= data;
     end
   endmodule
 
-  module ShiftReg (
+  module ShiftReg8 (
     input wire in,    // Data in
     input wire we,    // Write enable
     input wire nrst,  // Reset
-    output reg out   // Data out
+    output reg out    // Data out (buffered)
   );
     wire [7:0] q8;
 
+    // 8-bit register
     DFF dff0 (.data(in),    .store(we), .nrst(nrst), .q(q8[0]));
     DFF dff1 (.data(q8[0]), .store(we), .nrst(nrst), .q(q8[1]));
     DFF dff2 (.data(q8[1]), .store(we), .nrst(nrst), .q(q8[2]));
@@ -36,30 +38,35 @@
 
     always @ (posedge we or negedge nrst) begin
       if (~nrst) out = 0;
-      else out = q8[7]; // Buffered output
+      else out = q8[7];
     end
   endmodule
 
-  module gate (
-    input wire a_in,  // A input
-    input wire b_in,  // B input
-    input wire ctrl,  // Control line
-    input wire oe,    // Output enable
-    input wire nrst,  // Channel reset
+  module Gate (
+    input  wire a_in, // A input
+    input  wire b_in, // B input
+    input  wire ctrl, // Control line
+    input  wire oe,   // Output enable
+    input  wire nrst, // Channel reset
     output wire out,  // Output
     output wire nout  // Not output
   );
     // Define internal wires and registers
-    wire inv_out, and_out, or_out, xor_out;
     wire shreg_in, shreg_we, shreg_out;
-    reg [1:0] state;
+    reg [1:0] mode;
     reg _out;
 
-    ShiftReg sr (.in(shreg_in), .we(shreg_we), .nrst(nrst), .out(shreg_out));
+    // Instantiate 8-bit shift register
+    ShiftReg8 sr (
+      .in(shreg_in),
+      .we(shreg_we),
+      .nrst(nrst),
+      .out(shreg_out)
+    );
 
     // Update the out_buf register with correct function (default case not needed)
     always @ (*) begin
-      case (state)
+      case (mode)
         0: _out = a_in & b_in;
         1: _out = a_in | b_in;
         2: _out = a_in ^ b_in;
@@ -70,15 +77,15 @@
     // Reset and control pin increment logic
     always @ (negedge nrst or posedge ctrl) begin
       if (~nrst) begin
-        state = 0;
+        mode = 0;
       end else if (ctrl) begin
-        state += 1;
+        mode += 1;
       end
     end
 
-    // Set shift register inputs if in REG state
-    assign shreg_in = (state == 3) ? a_in : 0;
-    assign shreg_we = (state == 3) ? b_in : 0;
+    // Set shift register inputs if in REG mode
+    assign shreg_in = (mode == 3) ? a_in : 0;
+    assign shreg_we = (mode == 3) ? b_in : 0;
 
     // Output from channel only if output enable is HIGH
     assign out  =  _out & oe;
@@ -98,7 +105,7 @@ module tt_um_polygate (
 );
 
   // Channel 0
-  gate ch0 (
+  Gate ch0 (
     .a_in(ui_in[0]),
     .b_in(ui_in[1]),
     .ctrl(uio_in[0]),
@@ -109,7 +116,7 @@ module tt_um_polygate (
   );
 
   // Channel 1
-  gate ch1 (
+  Gate ch1 (
     .a_in(ui_in[2]),
     .b_in(ui_in[3]),
     .ctrl(uio_in[1]),
@@ -120,7 +127,7 @@ module tt_um_polygate (
   );
 
   // Channel 2
-  gate ch2 (
+  Gate ch2 (
     .a_in(ui_in[4]),
     .b_in(ui_in[5]),
     .ctrl(uio_in[2]),
@@ -131,7 +138,7 @@ module tt_um_polygate (
   );
 
   // Channel 3
-  gate ch3 (
+  Gate ch3 (
     .a_in(ui_in[6]),
     .b_in(ui_in[7]),
     .ctrl(uio_in[3]),
