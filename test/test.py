@@ -150,7 +150,7 @@ async def testREG8(dut):
             res_mask = (nmask << 1) | mask
             dut._log.info(f"{bin(res_mask)=}")
             # dut._log.info(f"{dut.uo_out.value=}")
-            assert int(dut.uo_out.value) & (0b11 << CHNL_OFFSET[channel]) == res_mask
+            assert int(dut.uo_out.value) & (0b11 << CHNL_OFFSET[channel]) == (res_mask)
 
 @cocotb.test()
 async def testAND(dut):
