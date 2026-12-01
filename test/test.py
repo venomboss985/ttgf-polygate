@@ -93,7 +93,7 @@ async def testREG0(dut):
     # Input incrementer
     BITS = 8
     result = [0b10 for _ in range(BITS)]
-    dut._log.info(f"shreg = {[f"{x:02b}" for x in result]}")
+    dut._log.info(f"shreg = {result}")
     dut._log.info(f"{CHNL_OFFSET[channel]=}")
     
     # Shift the full output
